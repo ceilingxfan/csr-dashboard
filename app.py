@@ -8,6 +8,7 @@ import streamlit as st
 
 REGULAR_HOUR_LIMIT = Decimal("40")
 NO_COLUMN = "(not in report)"
+REQUIRED_COLUMN = "(select a column)"
 
 COLUMN_ALIASES = {
     "technician": [
@@ -387,9 +388,7 @@ def download_button(label, df, file_name, key):
 
 
 def column_picker(label, columns, detected_column, key, required=False):
-    options = list(columns)
-    if not required:
-        options = [NO_COLUMN] + options
+    options = [REQUIRED_COLUMN] + list(columns) if required else [NO_COLUMN] + list(columns)
 
     default_index = 0
     if detected_column in options:
@@ -515,7 +514,7 @@ def render_upload_section(title, help_text, is_installer_report, key_prefix):
             f"{key_prefix}-date-column",
         )
 
-    if not technician_column or not hours_column:
+    if technician_column == REQUIRED_COLUMN or hours_column == REQUIRED_COLUMN:
         st.error("Select both a technician/installer name column and an hours column.")
         return
 
@@ -543,32 +542,37 @@ def render_upload_section(title, help_text, is_installer_report, key_prefix):
     render_results(allocated_df, skipped_df, first_overtime_class, key_prefix, available_classes)
 
 
-st.title("Tech Hours Calculator")
-st.caption("Upload payroll or activity reports to split each tech's hours into regular and overtime buckets.")
+def main():
+    st.title("Tech Hours Calculator")
+    st.caption("Upload payroll or activity reports to split each tech's hours into regular and overtime buckets.")
 
-st.markdown(
-    """
-    This calculator uses 40 hours as the regular-hours limit for each tech. Rows are processed by date when a date
-    column is selected; otherwise, they are processed in the same order as the uploaded report. Every displayed decimal
-    hour is rounded up to the nearest tenth.
-    """
-)
-
-service_tab, installer_tab = st.tabs(["Service Tech Report", "Installer Report"])
-
-with service_tab:
-    render_upload_section(
-        "Service Tech Hours",
-        "Classifies rows as Residential or Commercial using the selected Business Unit column, with Activity as a fallback.",
-        is_installer_report=False,
-        key_prefix="service",
+    st.markdown(
+        """
+        This calculator uses 40 hours as the regular-hours limit for each tech. Rows are processed by date when a date
+        column is selected; otherwise, they are processed in the same order as the uploaded report. Every displayed decimal
+        hour is rounded up to the nearest tenth.
+        """
     )
 
-with installer_tab:
-    render_upload_section(
-        "Installer Hours",
-        "Classifies installer rows by Activity first: shop rows become ShopTime and meetings/training rows become Training. "
-        "If Activity is neither, Business Unit is used to classify Residential or Commercial.",
-        is_installer_report=True,
-        key_prefix="installer",
-    )
+    service_tab, installer_tab = st.tabs(["Service Tech Report", "Installer Report"])
+
+    with service_tab:
+        render_upload_section(
+            "Service Tech Hours",
+            "Classifies rows as Residential or Commercial using the selected Business Unit column, with Activity as a fallback.",
+            is_installer_report=False,
+            key_prefix="service",
+        )
+
+    with installer_tab:
+        render_upload_section(
+            "Installer Hours",
+            "Classifies installer rows by Activity first: shop rows become ShopTime and meetings/training rows become Training. "
+            "If Activity is neither, Business Unit is used to classify Residential or Commercial.",
+            is_installer_report=True,
+            key_prefix="installer",
+        )
+
+
+if __name__ == "__main__":
+    main()
