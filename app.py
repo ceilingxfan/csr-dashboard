@@ -81,10 +81,6 @@ HOUR_COLUMNS = {
     "Hours",
 }
 
-
-st.set_page_config(page_title="Tech Hours Calculator", layout="wide")
-
-
 def normalize_column_name(value):
     return re.sub(r"[^a-z0-9]", "", str(value).lower())
 
@@ -543,6 +539,7 @@ def render_upload_section(title, help_text, is_installer_report, key_prefix):
 
 
 def main():
+    st.set_page_config(page_title="Tech Hours Calculator", layout="wide")
     st.title("Tech Hours Calculator")
     st.caption("Upload payroll or activity reports to split each tech's hours into regular and overtime buckets.")
 
